@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "test": "node --test",
     "build": "node scripts/build.mjs",
     "build:firefox": "node scripts/build.mjs --target firefox",
     "check": "node scripts/check.mjs",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@babel/parser": "7.29.12",
+    "jsdom": "26.1.0",
     "prettier": "2.8.8"
   }
 }

@@ -28,9 +28,14 @@
   }else if(msg.op==='register'){
    if(!active||current?.key!==msg.key||!Array.isArray(msg.records)||msg.records.length>5000)throw Error('评论会话已失效');
    for(const input of msg.records){const c=fields(input);if(c.floorIndex===0)throw Error('不能追加主题');index(c,id);}data={registered:msg.records.length};
+  }else if(msg.op==='topic'){
+   if(!active||current?.key!==msg.key||id.p.postPage<=1)throw Error('评论会话已失效');
+   const c=fields(msg.record),existing=id.p.comments.find(c=>c.floorIndex===0);
+   if(c.floorIndex!==0||c.poster.uid!==id.p.op?.uid||(existing&&existing.commentId!==c.commentId))throw Error('主帖身份冲突');
+   index(c,id);data={registered:1};
   }else if(msg.op==='mount'){
    if(!active||current?.key!==msg.key)throw Error('评论会话已失效');prune();let count=0;
-   for(const point of document.querySelectorAll('[data-flow-native-mount]')){const row=point.closest('li.content-item'),r=registry.get(row?.dataset.commentId),c=r&&id.p.comments[r.index];if(!r||c?.floorIndex!==r.floor||c.poster.uid!==r.uid)throw Error('评论身份冲突');
+   for(const point of document.querySelectorAll('[data-flow-native-mount]')){const row=point.closest('li.content-item,.nsk-post>.content-item[data-flow-discussion-topic]'),r=registry.get(row?.dataset.commentId),c=r&&id.p.comments[r.index];if(!r||c?.floorIndex!==r.floor||c.poster.uid!==r.uid)throw Error('评论身份冲突');
     if(!template?.$root?.constructor||typeof template.setIndex!=='function')throw Error('原站操作菜单暂不可用');
     const vm=new template.$root.constructor({...template.$options,el:undefined,parent:undefined});vm.setIndex(r.index);vm.$mount(point);const el=vm.$el;el.dataset.flowNativeMenu=String(c.commentId);mounted.set(el,vm);watch(vm);count++;
    }data={mounted:count};

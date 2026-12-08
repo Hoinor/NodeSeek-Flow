@@ -102,7 +102,17 @@ export function discussionPage(doc,text,url,expected){
   const rows=[...parsed.querySelectorAll('ul.comments>li.content-item')],comments=Array.isArray(p.comments)?p.comments.filter(c=>c.floorIndex>0):[];
   if(!Array.isArray(p.comments)||comments.some(c=>!discussionData(c))||rows.some(n=>!comments.some(c=>String(c.commentId)===n.dataset.commentId)))throw discussionError('评论结构不匹配，已停止');
   for(const c of comments)if(!rows.some(n=>String(c.commentId)===n.dataset.commentId))throw discussionError('评论数据与正文不完整');
-  return {page:p.postPage,pages:p.postPageCount,comments,rows,route};
+  // Page one owns the topic; keep it separate from the reply graph and counts.
+  let topic=null;
+  if(route.page===1){
+    const main=p.comments.filter(c=>c.floorIndex===0),items=[...parsed.querySelectorAll('.nsk-post>.content-item')];
+    if(main.length||items.length){
+      const data=main[0],row=items[0];
+      if(main.length!==1||items.length!==1||!discussionData(data)||String(data.commentId)!==row?.dataset.commentId||!row.querySelector(':scope>.post-content'))throw discussionError('主帖数据与正文不完整');
+      topic={data,row,blocked:!!data.blocked||!!row.closest('.blocked-post')};
+    }
+  }
+  return {page:p.postPage,pages:p.postPageCount,comments,rows,route,topic};
 }
 export function discussionClone(doc,row,source){
   return sanitizeDiscussionCopy(doc.importNode(row,true),source);
